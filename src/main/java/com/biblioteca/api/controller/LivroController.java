@@ -7,6 +7,8 @@ import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import com.biblioteca.api.service.AuditoriaService;
+
 
 import java.util.List;
 
@@ -32,6 +34,8 @@ public class LivroController {
 
         Livro novoLivro = livroRepository.save(livro);
         return ResponseEntity.status(201).body(novoLivro);
+        auditoriaService.registrarCriacao(novoLivro);
+
     }
 
     @GetMapping
@@ -60,6 +64,9 @@ public class LivroController {
             livro.setAno(livroAtualizado.getAno());
             livro.setAutor(livroAtualizado.getAutor());
 
+            auditoriaService.registrarAtualizacao(salvo);
+
+
             Livro salvo = livroRepository.save(livro);
             return ResponseEntity.ok(salvo);
         }).orElse(ResponseEntity.notFound().build());
@@ -70,6 +77,10 @@ public class LivroController {
         if (!livroRepository.existsById(id)) {
             return ResponseEntity.notFound().build();
         }
+
+        auditoriaService.registrarExclusao(id);
+        livroRepository.deleteById(id);
+
         livroRepository.deleteById(id);
         return ResponseEntity.noContent().build();
     }
